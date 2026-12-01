@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="NOCTURA — catat, pahami, dan bangun kebiasaan tidur yang lebih teratur. Data tersimpan secara lokal di perangkat Anda.">
+<title>NOCTURA — Sleep Management</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#090909;--panel:#121212;--card:#191919;--card-2:#202020;--border:#303030;
+  --text:#f4f4f4;--muted:#a2a2a2;--soft:#777;--white:#fff;--black:#090909;
+  --good:#d8d8d8;--radius:18px;--sidebar:248px;--shadow:0 18px 55px rgba(0,0,0,.28);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #eee;outline-offset:3px}
+.app-shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:#0d0d0d;border-right:1px solid #242424;padding:27px 18px 20px;display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 12px 34px}
+.brand-mark{width:35px;height:35px;border:1px solid #555;border-radius:12px;display:grid;place-items:center;color:#eee;background:linear-gradient(145deg,#242424,#101010)}
+.brand-name{font-size:17px;font-weight:750;letter-spacing:.14em}
+.brand-sub{display:block;color:#737373;font-size:9px;letter-spacing:.18em;margin-top:1px}
+.nav-label{color:#666;font-size:10px;font-weight:700;letter-spacing:.15em;padding:0 13px 10px;text-transform:uppercase}
+.nav-list{display:grid;gap:5px}
+.nav-link{width:100%;border:0;background:transparent;color:#929292;display:flex;align-items:center;gap:13px;padding:12px 13px;border-radius:12px;text-align:left;transition:.2s}
+.nav-link:hover{background:#171717;color:#f5f5f5}
+.nav-link.active{background:#202020;color:#fff;box-shadow:inset 2px 0 #eee}
+.nav-link .nav-icon{width:19px;height:19px;display:grid;place-items:center;flex:none}
+.nav-link span:last-child{font-weight:550}
+.sidebar-bottom{margin-top:auto}
+.local-status{padding:14px;border:1px solid #292929;background:#131313;border-radius:14px;display:flex;gap:10px;align-items:flex-start}
+.status-dot{height:7px;width:7px;border-radius:50%;background:#cfcfcf;margin-top:6px;box-shadow:0 0 0 4px #303030}
+.local-status strong{font-size:11px;display:block}
+.local-status small{display:block;color:#777;font-size:10px;margin-top:3px;line-height:1.45}
+.sidebar-foot{padding:16px 12px 0;color:#555;font-size:10px}
+.main-area{margin-left:var(--sidebar);min-height:100vh}
+.topbar{height:76px;border-bottom:1px solid #202020;display:flex;align-items:center;justify-content:space-between;padding:0 42px;position:sticky;top:0;z-index:10;background:rgba(9,9,9,.9);backdrop-filter:blur(18px)}
+.topbar-left{display:flex;align-items:center;gap:12px;color:#777;font-size:12px}
+.topbar-left strong{color:#eee;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.date-chip{border:1px solid #292929;padding:8px 12px;border-radius:999px;color:#aaa;font-size:11px}
+.avatar{height:34px;width:34px;border:1px solid #414141;background:#1b1b1b;color:#eee;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:650}
+.content{max-width:1440px;margin:0 auto;padding:38px 42px 64px}
+.page{display:none;animation:fadeIn .22s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;margin-bottom:28px}
+.eyebrow{font-size:10px;color:#777;letter-spacing:.16em;font-weight:700;text-transform:uppercase;margin:0 0 9px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(27px,3vw,38px);line-height:1.12;letter-spacing:-.045em;margin-bottom:8px;font-weight:650}
+h2{font-size:18px;letter-spacing:-.025em;margin-bottom:5px;font-weight:620}
+h3{font-size:14px;font-weight:620;margin-bottom:4px}
+.subheading{color:#8b8b8b;margin:0;max-width:620px;font-size:13px}
+.button{border:1px solid #eee;background:#eee;color:#111;padding:11px 16px;border-radius:11px;font-weight:650;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s;white-space:nowrap}
+.button:hover{background:#fff;transform:translateY(-1px)}
+.button.secondary{background:#1b1b1b;border-color:#363636;color:#eee}
+.button.secondary:hover{background:#252525}
+.button.ghost{background:transparent;border-color:#343434;color:#bbb}
+.button.danger{background:#252020;color:#f1dede;border-color:#4a3535}
+.button.small{padding:8px 11px;font-size:11px;border-radius:9px}
+.icon-button{height:36px;width:36px;border:1px solid #303030;background:#171717;color:#ddd;border-radius:10px;display:grid;place-items:center}
+.card{background:var(--card);border:1px solid #272727;border-radius:var(--radius);padding:21px;min-width:0}
+.card.soft{background:#121212}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.card-head h2{margin:0}
+.card-note{font-size:11px;color:#777}
+.grid{display:grid;gap:15px}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.stat-card{padding:19px 20px;position:relative;overflow:hidden}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:#888;font-size:11px;margin-bottom:19px}
+.stat-icon{width:32px;height:32px;border:1px solid #333;background:#222;border-radius:10px;display:grid;place-items:center;color:#ddd}
+.stat-value{font-size:27px;font-weight:650;letter-spacing:-.055em;line-height:1.15}
+.stat-caption{font-size:10px;color:#777;margin-top:7px}
+.dashboard-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);align-items:start}
+.chart-wrap{height:224px;display:flex;align-items:stretch;gap:11px;padding-top:8px}
+.chart-y{display:flex;flex-direction:column;justify-content:space-between;color:#666;font-size:9px;padding:0 0 25px}
+.bar-chart{flex:1;display:flex;align-items:stretch;justify-content:space-around;gap:clamp(7px,1.5vw,18px);border-bottom:1px solid #333;padding:0 4px 0}
+.bar-column{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:9px;min-width:0}
+.bar-track{height:178px;width:min(100%,34px);display:flex;align-items:flex-end;background:#242424;border-radius:7px 7px 3px 3px;overflow:hidden;position:relative}
+.bar-fill{width:100%;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#eee,#aaa);min-height:3px;transition:height .35s ease}
+.bar-label{color:#777;font-size:9px;padding-bottom:9px}
+.chart-empty{height:200px;border:1px dashed #343434;border-radius:12px;display:grid;place-items:center;color:#777;text-align:center;padding:20px;font-size:12px}
+.schedule-card{background:#e9e9e9;color:#111;border:0;position:relative;overflow:hidden}
+.schedule-card .muted{color:#555}
+.schedule-times{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:23px 0 17px}
+.schedule-times strong{font-size:25px;letter-spacing:-.06em}
+.schedule-times span{font-size:10px;color:#555;display:block;margin-bottom:3px}
+.schedule-line{height:5px;background:#c9c9c9;border-radius:99px;overflow:hidden}
+.schedule-line span{height:100%;width:100%;display:block;background:#222;border-radius:inherit}
+.schedule-foot{display:flex;justify-content:space-between;color:#555;font-size:10px;margin-top:9px}
+.empty-state{padding:30px 20px;text-align:center;border:1px dashed #333;border-radius:14px;color:#888}
+.empty-state .empty-icon{width:48px;height:48px;border-radius:15px;background:#202020;display:grid;place-items:center;margin:0 auto 13px;color:#ddd}
+.empty-state h3{color:#ddd;margin-bottom:6px}
+.empty-state p{max-width:380px;margin:0 auto 15px;font-size:12px;color:#777}
+.recent-list{display:grid;gap:9px}
+.record-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 14px;background:#141414;border:1px solid #262626;border-radius:12px}
+.record-left{display:flex;align-items:center;gap:12px;min-width:0}
+.record-mark{width:36px;height:36px;border:1px solid #353535;border-radius:11px;display:grid;place-items:center;color:#ddd;background:#202020;flex:none}
+.record-date{font-size:12px;font-weight:600;color:#e9e9e9}
+.record-meta{font-size:10px;color:#777;margin-top:3px}
+.record-duration{font-size:13px;font-weight:650;white-space:nowrap}
+.record-actions{display:flex;gap:6px}
+.inline-link{border:0;background:none;color:#bbb;font-size:11px;padding:5px}
+.inline-link:hover{color:white}
+.two-col{grid-template-columns:minmax(0,1fr) minmax(270px,.72fr);align-items:start}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:grid;gap:7px;min-width:0}
+.field label{color:#c4c4c4;font-size:11px;font-weight:600}
+.field small{font-size:10px;color:#777}
+.input,.select,.textarea{width:100%;border:1px solid #363636;background:#111;color:#eee;border-radius:10px;padding:12px 13px;min-height:44px;outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:#888}
+.input::placeholder,.textarea::placeholder{color:#666}
+.textarea{min-height:84px;resize:vertical}
+.segmented{display:flex;gap:5px;padding:4px;background:#111;border:1px solid #303030;border-radius:12px;width:max-content;max-width:100%}
+.segmented button{border:0;background:transparent;color:#888;padding:9px 13px;border-radius:8px;font-size:11px}
+.segmented button.active{background:#e9e9e9;color:#111;font-weight:650}
+.result-list{display:grid;gap:10px}
+.result-option{background:#151515;border:1px solid #303030;border-radius:13px;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.result-option.recommended{border-color:#777;background:#202020}
+.result-time{font-size:24px;letter-spacing:-.06em;font-weight:650}
+.result-info{font-size:10px;color:#888;margin-top:3px}
+.result-tag{font-size:9px;border:1px solid #4a4a4a;color:#ddd;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.notice{border:1px solid #303030;background:#141414;padding:12px 14px;border-radius:11px;color:#999;font-size:11px;line-height:1.6}
+.period-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.period-tabs button{border:1px solid #303030;color:#999;background:#141414;border-radius:999px;padding:8px 13px;font-size:11px}
+.period-tabs button.active{background:#eee;color:#111;border-color:#eee;font-weight:650}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric{background:#141414;border:1px solid #292929;border-radius:13px;padding:16px}
+.metric .label{color:#858585;font-size:10px}
+.metric .value{font-size:22px;letter-spacing:-.05em;font-weight:650;margin-top:7px}
+.metric .hint{font-size:10px;color:#666;margin-top:4px}
+.list-table{display:grid;gap:8px}
+.history-item{display:grid;grid-template-columns:1.1fr 1fr .8fr auto;gap:14px;align-items:center;padding:14px;background:#151515;border:1px solid #292929;border-radius:12px}
+.history-item .primary{font-size:12px;font-weight:600}
+.history-item .secondary-text{font-size:10px;color:#777;margin-top:3px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-head{text-align:center;color:#666;font-size:9px;padding:5px 0}
+.calendar-day{min-height:55px;background:#141414;border:1px solid #292929;border-radius:9px;padding:7px;color:#aaa;font-size:10px;position:relative;text-align:left}
+.calendar-day.muted{opacity:.35}
+.calendar-day.today{border-color:#aaa;color:#fff}
+.calendar-day.has-entry:after{content:"";width:5px;height:5px;background:#eee;border-radius:50%;position:absolute;bottom:7px;left:8px}
+.calendar-day.selected{background:#e7e7e7;color:#111;border-color:#e7e7e7}
+.calendar-day.selected:after{background:#111}
+.tips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tip-card{overflow:hidden;padding:0}
+.tip-art{height:130px;background:radial-gradient(ellipse at 72% 35%,#5a5a5a 0,#252525 23%,#111 65%);position:relative;overflow:hidden}
+.tip-art:before{content:"";position:absolute;width:95px;height:95px;border-radius:50%;background:#eee;right:20%;top:18px;box-shadow:0 0 45px rgba(255,255,255,.12)}
+.tip-art:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:#222;right:15%;top:0}
+.tip-art.art-two{background:linear-gradient(135deg,#303030,#0d0d0d)}
+.tip-art.art-two:before{width:150px;height:2px;border-radius:0;background:#aaa;top:70px;right:20px;transform:rotate(-28deg);box-shadow:0 15px 0 #555,0 30px 0 #777}
+.tip-art.art-two:after{display:none}
+.tip-art.art-three{background:radial-gradient(ellipse at 50% 100%,#666,#1a1a1a 55%,#0c0c0c)}
+.tip-art.art-three:before{width:120px;height:65px;border-radius:60px 60px 8px 8px;background:#999;top:65px;right:calc(50% - 60px)}
+.tip-art.art-three:after{width:116px;height:60px;border-radius:60px 60px 8px 8px;background:#1e1e1e;top:59px;right:calc(50% - 58px)}
+.tip-art.art-four{background:linear-gradient(155deg,#111 0,#333 52%,#111 53%)}
+.tip-art.art-four:before{width:2px;height:100px;border-radius:0;background:#888;right:35%;top:15px;box-shadow:10px 0 0 #555,20px 0 0 #777}
+.tip-art.art-four:after{display:none}
+.tip-body{padding:18px}
+.tip-number{font-size:9px;color:#777;letter-spacing:.14em}
+.tip-body h3{font-size:15px;margin:8px 0}
+.tip-body p{font-size:11px;color:#888;margin:0;line-height:1.65}
+.settings-section{display:grid;gap:0}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid #292929}
+.setting-row:last-child{border-bottom:0}
+.setting-title{font-size:12px;font-weight:600}
+.setting-desc{font-size:10px;color:#777;margin-top:3px}
+.setting-control{max-width:240px;width:42%;min-width:130px}
+.danger-zone{border-color:#493535}
+.danger-zone h2{color:#e7dada}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(100%,540px);max-height:90vh;overflow:auto;background:#151515;border:1px solid #393939;border-radius:18px;box-shadow:var(--shadow);padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+.modal-head h2{font-size:20px}
+.modal-head p{font-size:11px;color:#888;margin:5px 0 0}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.toast{position:fixed;bottom:28px;right:28px;background:#eee;color:#111;padding:12px 17px;border-radius:11px;z-index:90;font-size:12px;font-weight:650;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+.mobile-header,.mobile-nav{display:none}
+.mobile-more{display:none}
+.small-muted{font-size:10px;color:#777}
+.divider{height:1px;background:#292929;margin:16px 0}
+.info-pair{display:flex;justify-content:space-between;gap:15px;font-size:11px;padding:9px 0;border-bottom:1px solid #292929}
+.info-pair:last-child{border:0}
+.info-pair span{color:#888}
+@media(max-width:1200px){:root{--sidebar:220px}.content{padding:32px 28px 55px}.topbar{padding:0 28px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:minmax(0,1.3fr) minmax(250px,.8fr)}}
+@media(max-width:900px) and (min-width:701px){:root{--sidebar:76px}.sidebar{padding:22px 10px}.brand{padding:0 10px 30px}.brand-name,.brand-sub,.nav-label,.nav-link span:last-child,.local-status,.sidebar-foot{display:none}.brand-mark{margin:auto}.nav-link{justify-content:center;padding:13px 8px}.nav-link .nav-icon{width:22px;height:22px}.content{padding:28px 22px 50px}.topbar{padding:0 22px}.dashboard-grid,.two-col{grid-template-columns:1fr}.tips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  body{font-size:13px;padding-bottom:80px}
+  .sidebar,.topbar{display:none}
+  .main-area{margin:0}
+  .mobile-header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;border-bottom:1px solid #222;background:rgba(9,9,9,.94);position:sticky;top:0;z-index:30;backdrop-filter:blur(15px)}
+  .mobile-brand{font-size:15px;font-weight:750;letter-spacing:.15em;display:flex;align-items:center;gap:9px}
+  .mobile-brand .brand-mark{width:29px;height:29px;border-radius:9px}
+  .mobile-actions{display:flex;align-items:center;gap:9px}
+  .mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);left:0;right:0;bottom:0;z-index:35;background:rgba(15,15,15,.96);border-top:1px solid #303030;padding:9px 8px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(18px)}
+  .mobile-nav button{border:0;background:transparent;color:#777;display:grid;justify-items:center;gap:4px;padding:4px 2px;font-size:9px}
+  .mobile-nav button.active{color:#fff}
+  .mobile-nav button.active .mobile-nav-icon{background:#292929;color:#fff}
+  .mobile-nav-icon{width:31px;height:27px;border-radius:9px;display:grid;place-items:center}
+  .content{padding:27px 17px 35px}
+  .page-heading{display:block;margin-bottom:22px}
+  .page-heading>.button{margin-top:17px;width:100%}
+  h1{font-size:29px}
+  .subheading{font-size:12px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat-card{padding:14px;border-radius:14px}
+  .stat-top{font-size:10px;margin-bottom:14px}
+  .stat-icon{width:29px;height:29px}
+  .stat-value{font-size:23px}
+  .dashboard-grid,.two-col{grid-template-columns:1fr;gap:12px}
+  .card{padding:16px;border-radius:15px}
+  .chart-wrap{height:200px;gap:7px}
+  .bar-track{height:151px;width:min(100%,27px)}
+  .schedule-times strong{font-size:23px}
+  .form-grid{grid-template-columns:1fr;gap:12px}
+  .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .metric{padding:13px}
+  .history-item{grid-template-columns:1fr auto;gap:8px;padding:12px}
+  .history-item .time-col{grid-column:1}
+  .history-item .actions-col{grid-column:2;grid-row:1 / span 2;align-self:center}
+  .history-item .duration-col{grid-column:1}
+  .calendar-day{min-height:43px;padding:6px;font-size:9px}
+  .tips-grid{grid-template-columns:1fr;gap:11px}
+  .tip-art{height:105px}
+  .setting-row{align-items:flex-start;flex-direction:column;gap:10px}
+  .setting-control{width:100%;max-width:none}
+  .segmented{width:100%}
+  .segmented button{flex:1}
+  .result-option{padding:13px}
+  .result-time{font-size:22px}
+  .toast{left:16px;right:16px;bottom:90px;text-align:center}
+  .modal{padding:19px;border-radius:16px}
+  .modal-actions .button{flex:1}
+}
+@media(max-width:370px){.content{padding-left:13px;padding-right:13px}.stat-value{font-size:20px}.mobile-nav button{font-size:8px}.calendar-day{min-height:38px}.card{padding:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">☾</div><div><div class="brand-name">NOCTURA.</div><span class="brand-sub">SLEEP MANAGEMENT</span></div></div>
+    <div class="nav-label">Menu utama</div>
+    <nav class="nav-list">
+      <button class="nav-link active" data-page="dashboard"><span class="nav-icon">⌂</span><span>Beranda</span></button>
+      <button class="nav-link" data-page="calculator"><span class="nav-icon">◷</span><span>Kalkulator tidur</span></button>
+      <button class="nav-link" data-page="stats"><span class="nav-icon">▥</span><span>Statistik</span></button>
+      <button class="nav-link" data-page="history"><span class="nav-icon">▦</span><span>Riwayat tidur</span></button>
+      <button class="nav-link" data-page="tips"><span class="nav-icon">✳</span><span>Tips tidur</span></button>
+      <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span>Pengaturan</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="local-status"><span class="status-dot"></span><div><strong>Data tersimpan lokal</strong><small>Catatan tidur tetap berada di perangkat ini.</small></div></div>
+      <div class="sidebar-foot">NOCTURA. · RUANG TENANG UNTUK TIDUR LEBIH BAIK</div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-left"><span>RUANG PRIBADI</span><span>/</span><strong id="breadcrumb">Beranda</strong></div>
+      <div class="topbar-right"><span class="date-chip" id="top-date"></span><div class="avatar" id="top-avatar">N</div></div>
+    </header>
+    <header class="mobile-header">
+      <div class="mobile-brand"><span class="brand-mark">☾</span> NOCTURA.</div>
+      <div class="mobile-actions"><span class="small-muted" id="mobile-date"></span><button class="icon-button" data-page="settings" aria-label="Pengaturan">⚙</button></div>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-heading">
+          <div><p class="eyebrow">RINGKASAN TIDUR</p><h1 id="greeting">Selamat datang.</h1><p class="subheading">Kenali pola tidurmu, satu malam dalam satu waktu.</p></div>
+          <button class="button" id="quick-add">＋ Catat tidur</button>
+        </div>
+        <div class="grid stats-grid" id="dashboard-metrics"></div>
+        <div class="grid dashboard-grid">
+          <div class="grid" style="gap:15px">
+            <div class="card">
+              <div class="card-head"><div><h2>Perjalanan tidur</h2><div class="card-note">Durasi tidur selama 7 hari terakhir</div></div><span class="card-note">7 HARI</span></div>
+              <div id="dashboard-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h2>Catatan terbaru</h2><div class="card-note">Riwayat tidur yang terakhir dicatat</div></div><button class="inline-link" data-page="history">Lihat semua →</button></div>
+              <div id="dashboard-recent"></div>
+            </div>
+          </div>
+          <div class="grid" style="gap:15px">
+            <div class="card schedule-card" id="dashboard-schedule">
+              <div class="eyebrow muted">ACUAN CATATAN TERAKHIR</div><h2>Jaga ritme tidurmu</h2>
+              <div class="schedule-times"><div><span>Waktu tidur</span><strong>— — : — —</strong></div><div style="text-align:right"><span>Waktu bangun</span><strong>— — : — —</strong></div></div>
+              <div class="schedule-line"><span></span></div><div class="schedule-foot"><span>Target durasi</span><span>Atur target di pengaturan</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Ringkasan kebiasaan</h2><span class="card-note">7 HARI</span></div>
+              <div id="habit-summary"><div class="empty-state"><div class="empty-icon">◷</div><h3>Belum ada ringkasan</h3><p>Tambahkan catatan tidur untuk melihat kebiasaanmu.</p></div></div>
+            </div>
+            <div class="notice"><strong style="color:#ddd">Privasi milikmu.</strong><br>Semua catatan NOCTURA disimpan di browser perangkat ini. Tidak dikirim ke server atau database online.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULATOR -->
+      <section class="page" id="page-calculator">
+        <div class="page-heading"><div><p class="eyebrow">PERENCANAAN ISTIRAHAT</p><h1>Kalkulator tidur</h1><p class="subheading">Rencanakan waktu istirahat berdasarkan jam bangun atau jam mulai tidur.</p></div></div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><div><h2>Atur perhitungan</h2><div class="card-note">Pilih waktu yang sudah kamu ketahui</div></div></div>
+            <div class="field" style="margin-bottom:17px"><label>Hitung berdasarkan</label><div class="segmented" id="calc-mode"><button type="button" class="active" data-mode="wake">Jam bangun</button><button type="button" data-mode="sleep">Jam tidur</button></div></div>
+            <div class="form-grid" style="margin-bottom:17px">
+              <div class="field"><label id="calc-time-label" for="calc-time">Jam bangun</label><input class="input" id="calc-time" type="time" value="06:30"></div>
+              <div class="field"><label for="calc-latency">Waktu untuk tertidur</label><select class="select" id="calc-latency"><option value="5">5 menit</option><option value="10">10 menit</option><option value="15" selected>15 menit</option><option value="20">20 menit</option><option value="30">30 menit</option></select></div>
+            </div>
+            <button class="button" id="calculate-btn">Hitung rekomendasi</button>
+            <div class="divider"></div>
+            <div class="notice">Perhitungan menggunakan siklus tidur perkiraan 90 menit. Siklus sebenarnya berbeda-beda dan tidak selalu tepat 90 menit. Untuk kebanyakan orang dewasa, durasi tidur 7–9 jam merupakan kisaran umum yang dianjurkan.</div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2 id="calc-result-title">Pilihan waktu tidur</h2><div class="card-note" id="calc-result-subtitle">Berdasarkan jam bangun yang dipilih</div></div></div>
+            <div id="calc-results"><div class="empty-state"><div class="empty-icon">◷</div><h3>Siap menghitung?</h3><p>Pilih jam bangun, lalu tekan tombol hitung untuk melihat beberapa pilihan waktu tidur.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="page" id="page-stats">
+        <div class="page-heading"><div><p class="eyebrow">KENALI POLA</p><h1>Statistik tidur</h1><p class="subheading">Lihat perubahan durasi dan kebiasaan tidur dari catatan yang kamu simpan.</p></div></div>
+        <div class="period-tabs" id="stats-period"><button class="active" data-days="7">7 hari</button><button data-days="30">30 hari</button><button data-days="90">90 hari</button></div>
+        <div style="height:16px"></div>
+        <div id="stats-metrics" class="metric-grid" style="margin-bottom:16px"></div>
+        <div class="grid two-col">
+          <div class="card"><div class="card-head"><div><h2 id="stats-chart-title">Durasi tidur</h2><div class="card-note" id="stats-chart-caption">Catatan selama 7 hari terakhir</div></div></div><div id="stats-chart"></div></div>
+          <div class="card"><div class="card-head"><h2>Pola waktu</h2></div><div id="stats-pattern"></div></div>
+        </div>
+        <div class="notice" style="margin-top:15px">Statistik dihitung dari catatan yang kamu masukkan. NOCTURA tidak mengukur fase tidur, detak jantung, atau kualitas tidur melalui sensor.</div>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="page" id="page-history">
+        <div class="page-heading"><div><p class="eyebrow">ARSIP PRIBADI</p><h1>Riwayat tidur</h1><p class="subheading">Catatan tidur tersusun berdasarkan tanggal dan tersimpan di perangkatmu.</p></div><button class="button" id="history-add">＋ Tambah catatan</button></div>
+        <div class="grid two-col">
+          <div class="card"><div class="card-head"><button class="icon-button" id="month-prev" aria-label="Bulan sebelumnya">‹</button><h2 id="calendar-title">Bulan</h2><button class="icon-button" id="month-next" aria-label="Bulan berikutnya">›</button></div><div class="calendar" id="calendar-grid"></div><div class="divider"></div><div class="card-note">Titik putih menandakan tanggal yang memiliki catatan tidur.</div></div>
+          <div class="card"><div class="card-head"><div><h2 id="history-list-title">Semua catatan</h2><div class="card-note" id="history-list-subtitle">Pilih tanggal di kalender atau lihat semua catatan</div></div><button class="inline-link" id="clear-history-filter">Reset</button></div><div id="history-list"></div></div>
+        </div>
+      </section>
+
+      <!-- TIPS -->
+      <section class="page" id="page-tips">
+        <div class="page-heading"><div><p class="eyebrow">PANDUAN ISTIRAHAT</p><h1>Tips tidur</h1><p class="subheading">Kebiasaan sederhana yang dapat membantu membangun rutinitas tidur lebih teratur.</p></div></div>
+        <div class="grid tips-grid">
+          <article class="card tip-card"><div class="tip-art"></div><div class="tip-body"><div class="tip-number">01 / RUTINITAS</div><h3>Jaga jadwal tetap konsisten</h3><p>Cobalah tidur dan bangun pada waktu yang hampir sama setiap hari, termasuk akhir pekan. Konsistensi membantu menjaga ritme harian.</p></div></article>
+          <article class="card tip-card"><div class="tip-art art-two"></div><div class="tip-body"><div class="tip-number">02 / LINGKUNGAN</div><h3>Siapkan kamar yang nyaman</h3><p>Usahakan kamar tenang, gelap, dan memiliki suhu yang nyaman. Kurangi sumber cahaya dan suara yang mengganggu.</p></div></article>
+          <article class="card tip-card"><div class="tip-art art-three"></div><div class="tip-body"><div class="tip-number">03 / KEBIASAAN</div><h3>Buat waktu untuk relaksasi</h3><p>Luangkan waktu untuk aktivitas menenangkan sebelum tidur, seperti membaca, peregangan ringan, atau latihan pernapasan.</p></div></article>
+          <article class="card tip-card"><div class="tip-art art-four"></div><div class="tip-body"><div class="tip-number">04 / KESEHARIAN</div><h3>Perhatikan kafein dan layar</h3><p>Perhatikan pengaruh kafein pada tubuh dan kurangi penggunaan perangkat elektronik menjelang waktu tidur.</p></div></article>
+        </div>
+        <div class="notice" style="margin-top:16px">Tips ini bersifat edukasi umum dan bukan pengganti konsultasi tenaga kesehatan. Bila masalah tidur berlangsung terus-menerus atau mengganggu aktivitas, pertimbangkan mencari bantuan profesional.</div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div><p class="eyebrow">PREFERENSI PRIBADI</p><h1>Pengaturan</h1><p class="subheading">Sesuaikan pengalaman NOCTURA dan kelola data tidur di perangkat ini.</p></div></div>
+        <div class="grid two-col">
+          <div class="card"><div class="card-head"><div><h2>Preferensi</h2><div class="card-note">Pengaturan tampilan dan target pribadi</div></div></div>
+            <div class="settings-section">
+              <div class="setting-row"><div><div class="setting-title">Nama panggilan</div><div class="setting-desc">Ditampilkan pada halaman beranda</div></div><div class="setting-control"><input class="input" id="setting-name" maxlength="32" placeholder="Nama panggilan"></div></div>
+              <div class="setting-row"><div><div class="setting-title">Target durasi tidur</div><div class="setting-desc">Target harian yang ingin dicapai</div></div><div class="setting-control"><select class="select" id="setting-target"><option value="7">7 jam</option><option value="7.5">7 jam 30 menit</option><option value="8" selected>8 jam</option><option value="8.5">8 jam 30 menit</option><option value="9">9 jam</option></select></div></div>
+              <div class="setting-row"><div><div class="setting-title">Waktu untuk tertidur</div><div class="setting-desc">Estimasi sebelum benar-benar terlelap</div></div><div class="setting-control"><select class="select" id="setting-latency"><option value="5">5 menit</option><option value="10">10 menit</option><option value="15" selected>15 menit</option><option value="20">20 menit</option><option value="30">30 menit</option></select></div></div>
+              <div class="setting-row"><div><div class="setting-title">Format waktu</div><div class="setting-desc">Seluruh waktu menggunakan format 24 jam</div></div><span class="result-tag">24 JAM</span></div>
+            </div>
+            <div style="margin-top:18px"><button class="button" id="save-settings">Simpan pengaturan</button></div>
+          </div>
+          <div class="grid" style="gap:15px">
+            <div class="card"><div class="card-head"><div><h2>Data lokal</h2><div class="card-note">Tidak ada akun, server, atau database online</div></div><span class="stat-icon">▣</span></div>
+              <div class="info-pair"><span>Lokasi penyimpanan</span><strong>Browser perangkat ini</strong></div>
+              <div class="info-pair"><span>Jumlah catatan</span><strong id="settings-entry-count">0 catatan</strong></div>
+              <div class="info-pair"><span>Format waktu</span><strong>24 jam</strong></div>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:16px"><button class="button secondary" id="export-data">↓ Ekspor JSON</button><button class="button secondary" id="import-data-btn">↑ Impor JSON</button><input type="file" id="import-file" accept=".json,application/json" hidden></div>
+              <p class="small-muted" style="margin:12px 0 0;line-height:1.6">Buat cadangan secara berkala. Data pada browser dapat terhapus saat data situs dibersihkan atau profil browser dihapus.</p>
+            </div>
+            <div class="card danger-zone"><div class="card-head"><div><h2>Zona penghapusan</h2><div class="card-note">Tindakan ini tidak dapat dibatalkan</div></div></div><p class="small-muted" style="line-height:1.6">Menghapus seluruh catatan tidur dan mengembalikan preferensi ke pengaturan awal.</p><button class="button danger" id="delete-all">Hapus seluruh data</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<nav class="mobile-nav" aria-label="Navigasi mobile">
+  <button class="active" data-page="dashboard"><span class="mobile-nav-icon">⌂</span><span>Beranda</span></button>
+  <button data-page="calculator"><span class="mobile-nav-icon">◷</span><span>Hitung</span></button>
+  <button data-page="stats"><span class="mobile-nav-icon">▥</span><span>Statistik</span></button>
+  <button data-page="history"><span class="mobile-nav-icon">▦</span><span>Riwayat</span></button>
+  <button id="mobile-more-btn"><span class="mobile-nav-icon">···</span><span>Lainnya</span></button>
+</nav>
+
+<div class="modal-backdrop" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="entry-modal-title">Catat waktu tidur</h2><p>Masukkan waktu mulai tidur dan waktu bangun.</p></div><button class="icon-button" id="close-modal" aria-label="Tutup">×</button></div>
+    <form id="entry-form">
+      <input type="hidden" id="entry-id">
+      <div class="form-grid">
+        <div class="field"><label for="entry-sleep-date">Tanggal mulai tidur</label><input class="input" type="date" id="entry-sleep-date" required></div>
+        <div class="field"><label for="entry-sleep-time">Jam mulai tidur</label><input class="input" type="time" id="entry-sleep-time" value="22:30" required></div>
+        <div class="field"><label for="entry-wake-date">Tanggal bangun</label><input class="input" type="date" id="entry-wake-date" required></div>
+        <div class="field"><label for="entry-wake-time">Jam bangun</label><input class="input" type="time" id="entry-wake-time" value="06:30" required></div>
+      </div>
+      <div class="field" style="margin-top:15px"><label for="entry-note">Catatan (opsional)</label><textarea class="textarea" id="entry-note" maxlength="240" placeholder="Contoh: tidur lebih cepat dari biasanya..."></textarea><small>Maksimal 240 karakter.</small></div>
+      <div id="entry-validation" class="small-muted" style="margin-top:10px"></div>
+      <div class="modal-actions"><button type="button" class="button secondary" id="cancel-entry">Batal</button><button type="submit" class="button">Simpan catatan</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-backdrop" id="more-modal" role="dialog" aria-modal="true" aria-label="Menu lainnya">
+  <div class="modal" style="max-width:360px"><div class="modal-head"><div><h2>Menu lainnya</h2><p>Bagian lain dari NOCTURA.</p></div><button class="icon-button" id="close-more">×</button></div><div class="nav-list"><button class="nav-link" data-page="tips"><span class="nav-icon">✳</span><span>Tips tidur</span></button><button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span>Pengaturan</span></button></div></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'noctura_local_v1';
+  const DEFAULTS = {settings:{name:'',targetHours:8,latency:15},entries:[]};
+  let state = loadState();
+  let currentPage = 'dashboard';
+  let calcMode = 'wake';
+  let statsDays = 7;
+  let calendarCursor = new Date();
+  let selectedHistoryDate = null;
+  let toastTimer = null;
+
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const pad = n => String(n).padStart(2,'0');
+  const localDateKey = date => `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`;
+  const parseLocal = (date,time) => new Date(`${date}T${time}:00`);
+  const dateFromKey = key => { const [y,m,d]=key.split('-').map(Number); return new Date(y,m-1,d); };
+  const formatDate = (date, options={day:'numeric',month:'long',year:'numeric'}) => new Intl.DateTimeFormat('id-ID',options).format(date);
+  const formatTime = date => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const formatDuration = minutes => { const m=Math.max(0,Math.round(minutes)); const h=Math.floor(m/60), r=m%60; return `${h}j ${pad(r)}m`; };
+  const formatHoursShort = minutes => { const h=minutes/60; return Number.isInteger(h)?`${h}j`:`${h.toFixed(1).replace('.',',')}j`; };
+  const startOfDay = d => new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const addDays = (d,n) => { const copy=new Date(d); copy.setDate(copy.getDate()+n); return copy; };
+  const validEntry = e => e && typeof e.id==='string' && typeof e.sleepAt==='string' && typeof e.wakeAt==='string' && Number.isFinite(new Date(e.sleepAt).getTime()) && Number.isFinite(new Date(e.wakeAt).getTime()) && new Date(e.wakeAt)>new Date(e.sleepAt) && (new Date(e.wakeAt)-new Date(e.sleepAt))<=24*60*60*1000;
+
+  function loadState(){
+    try {
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw) return structuredCloneSafe(DEFAULTS);
+      const parsed=JSON.parse(raw);
+      return {
+        settings:{name:String(parsed?.settings?.name||'').slice(0,32),targetHours:[7,7.5,8,8.5,9].includes(Number(parsed?.settings?.targetHours))?Number(parsed.settings.targetHours):8,latency:[5,10,15,20,30].includes(Number(parsed?.settings?.latency))?Number(parsed.settings.latency):15},
+        entries:Array.isArray(parsed?.entries)?parsed.entries.filter(validEntry).slice(0,5000):[]
+      };
+    } catch(err){ return structuredCloneSafe(DEFAULTS); }
+  }
+  function structuredCloneSafe(obj){return JSON.parse(JSON.stringify(obj));}
+  function saveState(){
+    try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); return true; }
+    catch(err){ showToast('Penyimpanan penuh atau tidak tersedia. Ekspor cadangan datamu.'); return false; }
+  }
+  function showToast(message){ const el=$('#toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
+  function entryDates(entry){return {sleep:new Date(entry.sleepAt),wake:new Date(entry.wakeAt),duration:(new Date(entry.wakeAt)-new Date(entry.sleepAt))/60000};}
+  function sortedEntries(entries=state.entries){return [...entries].sort((a,b)=>new Date(b.sleepAt)-new Date(a.sleepAt));}
+  function entriesForDays(days){const end=startOfDay(new Date()),start=addDays(end,-(days-1));return state.entries.filter(e=>{const d=startOfDay(new Date(e.wakeAt));return d>=start&&d<=end;});}
+  function average(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;}
+  function dayLabel(date){return new Intl.DateTimeFormat('id-ID',{weekday:'short'}).format(date).replace('.','');}
+  function metricCard(label,value,caption,icon){return `<div class="card stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-caption">${caption}</div></div>`;}
+  function renderBarChart(container, items, targetHours=8, showEmpty=true){
+    if(!items.length){container.innerHTML=showEmpty?`<div class="chart-empty">Belum ada catatan untuk ditampilkan.<br>Catat waktu tidur untuk mulai melihat statistik.</div>`:'';return;}
+    const maxHours=Math.max(10,targetHours+1,...items.map(x=>x.minutes/60));
+    const bars=items.map(item=>{const h=item.minutes/60;const height=Math.max(2,Math.min(100,(h/maxHours)*100));return `<div class="bar-column"><div class="bar-track" title="${escapeHTML(item.label)}: ${formatDuration(item.minutes)}"><div class="bar-fill" style="height:${height}%"></div></div><div class="bar-label">${escapeHTML(item.label)}</div></div>`;}).join('');
+    container.innerHTML=`<div class="chart-wrap"><div class="chart-y"><span>${Math.ceil(maxHours)}j</span><span>${Math.ceil(maxHours/2)}j</span><span>0j</span></div><div class="bar-chart">${bars}</div></div>`;
+  }
+  function renderDashboard(){
+    const entries=sortedEntries();
+    const last7=entriesForDays(7);
+    const durations=last7.map(e=>entryDates(e).duration);
+    const avg=average(durations);
+    const goalCount=last7.filter(e=>entryDates(e).duration>=state.settings.targetHours*60).length;
+    const latest=entries[0];
+    const name=state.settings.name.trim();
+    $('#greeting').textContent=name?`Selamat datang, ${name}.`:'Selamat datang.';
+    $('#top-avatar').textContent=(name?name[0]:'N').toUpperCase();
+    $('#dashboard-metrics').innerHTML=[
+      metricCard('Rata-rata tidur',durations.length?formatDuration(avg):'— —','7 hari terakhir','◷'),
+      metricCard('Target tercapai',`${goalCount}/7`,`Hari dengan durasi ≥ ${String(state.settings.targetHours).replace('.',',')} jam`,'✓'),
+      metricCard('Catatan tersimpan',String(entries.length),'Total riwayat tidur','▦'),
+      metricCard('Tidur terakhir',latest?formatDuration(entryDates(latest).duration):'— —',latest?formatDate(new Date(latest.wakeAt),{day:'numeric',month:'short'}):'Belum ada catatan','☾')
+    ].join('');
+    const chartItems=[];
+    for(let i=6;i>=0;i--){const d=addDays(startOfDay(new Date()),-i);const key=localDateKey(d);const dayEntries=state.entries.filter(e=>localDateKey(new Date(e.wakeAt))===key);chartItems.push({label:dayLabel(d),minutes:average(dayEntries.map(e=>entryDates(e).duration))||0});}
+    // Keep zero-height bars for days without a record, but only display useful empty state when the week is blank.
+    if(last7.length) renderBarChart($('#dashboard-chart'),chartItems,state.settings.targetHours);
+    else $('#dashboard-chart').innerHTML='<div class="chart-empty">Belum ada data tidur selama 7 hari terakhir.<br>Mulai dengan menambahkan catatan tidur pertamamu.</div>';
+    if(latest){const d=entryDates(latest);$('#dashboard-recent').innerHTML=`<div class="record-row"><div class="record-left"><div class="record-mark">☾</div><div><div class="record-date">${escapeHTML(formatDate(d.wake,{day:'numeric',month:'long',year:'numeric'}))}</div><div class="record-meta">${formatTime(d.sleep)} – ${formatTime(d.wake)}</div></div></div><div class="record-duration">${formatDuration(d.duration)}</div></div>`;}
+    else $('#dashboard-recent').innerHTML='<div class="empty-state"><div class="empty-icon">◷</div><h3>Belum ada catatan</h3><p>Catat tidur pertamamu agar ringkasan dan grafik mulai terisi.</p><button class="button small" data-action="add-entry">Tambah catatan</button></div>';
+    const schedule=$('#dashboard-schedule');
+    if(latest){const wake=new Date(latest.wakeAt);const bed=new Date(wake.getTime()-state.settings.targetHours*60*60000);schedule.querySelector('.schedule-times').innerHTML=`<div><span>Waktu tidur perkiraan</span><strong>${formatTime(bed)}</strong></div><div style="text-align:right"><span>Waktu bangun</span><strong>${formatTime(wake)}</strong></div>`;schedule.querySelector('.schedule-foot').innerHTML=`<span>Target durasi</span><span>${String(state.settings.targetHours).replace('.',',')} jam</span>`;}
+    else{schedule.querySelector('.schedule-times').innerHTML='<div><span>Waktu tidur</span><strong>— — : — —</strong></div><div style="text-align:right"><span>Waktu bangun</span><strong>— — : — —</strong></div>';schedule.querySelector('.schedule-foot').innerHTML='<span>Target durasi</span><span>Atur target di pengaturan</span>';}
+    if(last7.length){const sleepTimes=last7.map(e=>new Date(e.sleepAt));const wakeTimes=last7.map(e=>new Date(e.wakeAt));$('#habit-summary').innerHTML=`<div class="info-pair"><span>Rata-rata mulai tidur</span><strong>${formatMinutesAsTime(averageClockTime(sleepTimes))}</strong></div><div class="info-pair"><span>Rata-rata waktu bangun</span><strong>${formatMinutesAsTime(averageClockTime(wakeTimes))}</strong></div><div class="info-pair"><span>Catatan minggu ini</span><strong>${last7.length} malam</strong></div>`;}
+    else $('#habit-summary').innerHTML='<div class="empty-state"><div class="empty-icon">◷</div><h3>Belum ada ringkasan</h3><p>Tambahkan catatan tidur untuk melihat kebiasaanmu.</p></div>';
+  }
+  function formatMinutesAsTime(minutes){const m=((Math.round(minutes)%1440)+1440)%1440;return `${pad(Math.floor(m/60))}:${pad(m%60)}`;}
+  function averageClockTime(dates){if(!dates.length)return 0;let x=0,y=0;for(const d of dates){const minutes=d.getHours()*60+d.getMinutes();const angle=minutes/1440*Math.PI*2;x+=Math.cos(angle);y+=Math.sin(angle);}let angle=Math.atan2(y,x);if(angle<0)angle+=Math.PI*2;return angle/(Math.PI*2)*1440;}
+
+  function renderStats(){
+    const entries=entriesForDays(statsDays);const durs=entries.map(e=>entryDates(e).duration);const avg=average(durs);const goal=entries.filter(e=>entryDates(e).duration>=state.settings.targetHours*60).length;
+    $('#stats-chart-title').textContent=`Durasi tidur · ${statsDays} hari`;
+    $('#stats-chart-caption').textContent=`${entries.length} catatan dalam periode ini`;
+    $('#stats-metrics').innerHTML=[
+      `<div class="metric"><div class="label">Rata-rata durasi</div><div class="value">${durs.length?formatDuration(avg):'— —'}</div><div class="hint">${entries.length} catatan tersimpan</div></div>`,
+      `<div class="metric"><div class="label">Target tercapai</div><div class="value">${entries.length?`${goal}/${entries.length}`:'—'}</div><div class="hint">Target ${String(state.settings.targetHours).replace('.',',')} jam</div></div>`,
+      `<div class="metric"><div class="label">Total waktu tidur</div><div class="value">${durs.length?formatDuration(durs.reduce((a,b)=>a+b,0)):'— —'}</div><div class="hint">Dalam periode terpilih</div></div>`
+    ].join('');
+    const points=[];for(let i=statsDays-1;i>=0;i--){const d=addDays(startOfDay(new Date()),-i);const key=localDateKey(d);const daily=state.entries.filter(e=>localDateKey(new Date(e.wakeAt))===key);points.push({label:statsDays>14?String(d.getDate()):dayLabel(d),minutes:average(daily.map(e=>entryDates(e).duration))||0});}
+    const filteredPoints=statsDays>14?points.filter((p,i)=>i%Math.ceil(statsDays/10)===0||i===points.length-1):points;
+    if(entries.length)renderBarChart($('#stats-chart'),filteredPoints,state.settings.targetHours);
+    else $('#stats-chart').innerHTML='<div class="chart-empty">Belum ada data pada periode ini.</div>';
+    if(entries.length){const sleep=averageClockTime(entries.map(e=>new Date(e.sleepAt)));const wake=averageClockTime(entries.map(e=>new Date(e.wakeAt)));$('#stats-pattern').innerHTML=`<div class="info-pair"><span>Rata-rata mulai tidur</span><strong>${formatMinutesAsTime(sleep)}</strong></div><div class="info-pair"><span>Rata-rata bangun</span><strong>${formatMinutesAsTime(wake)}</strong></div><div class="info-pair"><span>Durasi terpendek</span><strong>${formatDuration(Math.min(...durs))}</strong></div><div class="info-pair"><span>Durasi terpanjang</span><strong>${formatDuration(Math.max(...durs))}</strong></div>`;}
+    else $('#stats-pattern').innerHTML='<div class="empty-state"><div class="empty-icon">▥</div><h3>Belum ada pola</h3><p>Catat beberapa malam tidur untuk melihat ringkasan kebiasaan.</p></div>';
+  }
+
+  function renderCalendar(){
+    const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
+    $('#calendar-title').textContent=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(calendarCursor);
+    const first=new Date(y,m,1);const offset=(first.getDay()+6)%7;const start=new Date(y,m,1-offset);const today=localDateKey(new Date());
+    const entryDays=new Set(state.entries.map(e=>localDateKey(new Date(e.wakeAt))));
+    const headers=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="calendar-head">${x}</div>`).join('');
+    let days='';for(let i=0;i<42;i++){const d=addDays(start,i);const key=localDateKey(d);const classes=['calendar-day'];if(d.getMonth()!==m)classes.push('muted');if(key===today)classes.push('today');if(entryDays.has(key))classes.push('has-entry');if(selectedHistoryDate===key)classes.push('selected');days+=`<button class="${classes.join(' ')}" data-date="${key}" aria-label="${escapeHTML(formatDate(d))}">${d.getDate()}</button>`;}
+    $('#calendar-grid').innerHTML=headers+days;
+    $$('#calendar-grid [data-date]').forEach(btn=>btn.addEventListener('click',()=>{selectedHistoryDate=btn.dataset.date;renderCalendar();renderHistoryList();}));
+  }
+  function renderHistoryList(){
+    const list=sortedEntries().filter(e=>!selectedHistoryDate||localDateKey(new Date(e.wakeAt))===selectedHistoryDate);
+    $('#history-list-title').textContent=selectedHistoryDate?formatDate(dateFromKey(selectedHistoryDate),{day:'numeric',month:'long',year:'numeric'}):'Semua catatan';
+    $('#history-list-subtitle').textContent=selectedHistoryDate?'Catatan pada tanggal terpilih':'Urut dari yang terbaru';
+    if(!list.length){$('#history-list').innerHTML=`<div class="empty-state"><div class="empty-icon">▦</div><h3>${selectedHistoryDate?'Tidak ada catatan':'Belum ada riwayat'}</h3><p>${selectedHistoryDate?'Tidak ada catatan tidur pada tanggal ini.':'Catatan tidur yang kamu tambahkan akan muncul di sini.'}</p><button class="button small" data-action="add-entry">Tambah catatan</button></div>`;return;}
+    $('#history-list').innerHTML=`<div class="list-table">${list.map(e=>{const d=entryDates(e);return `<div class="history-item"><div><div class="primary">${escapeHTML(formatDate(d.wake,{day:'numeric',month:'short',year:'numeric'}))}</div><div class="secondary-text">Tanggal bangun</div></div><div class="time-col"><div class="primary">${formatTime(d.sleep)} – ${formatTime(d.wake)}</div><div class="secondary-text">Mulai tidur – bangun</div></div><div class="duration-col"><div class="primary">${formatDuration(d.duration)}</div><div class="secondary-text">Durasi</div></div><div class="actions-col record-actions"><button class="icon-button" style="width:31px;height:31px" data-edit="${e.id}" aria-label="Edit catatan">✎</button><button class="icon-button" style="width:31px;height:31px" data-delete="${e.id}" aria-label="Hapus catatan">×</button></div></div>`;}).join('')}</div>`;
+  }
+
+  function goToPage(page){
+    if(!document.getElementById(`page-${page}`))return;
+    currentPage=page;
+    $$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
+    $$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+    const labels={dashboard:'Beranda',calculator:'Kalkulator tidur',stats:'Statistik',history:'Riwayat tidur',tips:'Tips tidur',settings:'Pengaturan'};
+    $('#breadcrumb').textContent=labels[page]||'Beranda';
+    if(page==='dashboard')renderDashboard();if(page==='stats')renderStats();if(page==='history'){renderCalendar();renderHistoryList();}if(page==='settings')syncSettingsForm();
+    window.scrollTo({top:0,behavior:'smooth'});
+    $('#more-modal').classList.remove('open');
+  }
+
+  function openEntryModal(entry=null){
+    const modal=$('#entry-modal');$('#entry-form').reset();$('#entry-id').value=entry?.id||'';
+    const today=new Date();const currentDate=localDateKey(today);const yesterday=localDateKey(addDays(today,-1));
+    $('#entry-sleep-date').value=entry?localDateKey(new Date(entry.sleepAt)):yesterday;
+    $('#entry-sleep-time').value=entry?formatTime(new Date(entry.sleepAt)):'22:30';
+    $('#entry-wake-date').value=entry?localDateKey(new Date(entry.wakeAt)):currentDate;
+    $('#entry-wake-time').value=entry?formatTime(new Date(entry.wakeAt)):'06:30';
+    $('#entry-note').value=entry?.note||'';
+    $('#entry-modal-title').textContent=entry?'Edit catatan tidur':'Catat waktu tidur';
+    $('#entry-validation').textContent='Durasi catatan harus lebih dari 0 dan maksimal 24 jam.';
+    modal.classList.add('open');setTimeout(()=>$('#entry-sleep-date').focus(),50);
+  }
+  function closeEntryModal(){$('#entry-modal').classList.remove('open');}
+  function submitEntry(event){
+    event.preventDefault();
+    const sleep=parseLocal($('#entry-sleep-date').value,$('#entry-sleep-time').value);const wake=parseLocal($('#entry-wake-date').value,$('#entry-wake-time').value);
+    if(!Number.isFinite(sleep.getTime())||!Number.isFinite(wake.getTime())){showToast('Lengkapi tanggal dan waktu terlebih dahulu.');return;}
+    const duration=(wake-sleep)/60000;
+    if(duration<=0||duration>1440){$('#entry-validation').textContent='Waktu bangun harus setelah waktu mulai tidur dan selisihnya maksimal 24 jam.';return;}
+    const id=$('#entry-id').value||`sleep_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+    const record={id,sleepAt:sleep.toISOString(),wakeAt:wake.toISOString(),note:$('#entry-note').value.trim()};
+    const index=state.entries.findIndex(e=>e.id===id);if(index>=0)state.entries[index]=record;else state.entries.push(record);
+    if(saveState()){closeEntryModal();renderAll();showToast(index>=0?'Catatan berhasil diperbarui.':'Catatan tidur berhasil disimpan.');}
+  }
+  function editEntry(id){const e=state.entries.find(x=>x.id===id);if(e)openEntryModal(e);}
+  function deleteEntry(id){const e=state.entries.find(x=>x.id===id);if(!e)return;if(!confirm('Hapus catatan tidur ini? Tindakan ini tidak dapat dibatalkan.'))return;state.entries=state.entries.filter(x=>x.id!==id);if(saveState()){renderAll();showToast('Catatan berhasil dihapus.');}}
+
+  function setCalcMode(mode){calcMode=mode;$$('#calc-mode button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('#calc-time-label').textContent=mode==='wake'?'Jam bangun':'Jam mulai tidur';$('#calc-time').value=mode==='wake'?'06:30':'22:30';$('#calc-result-title').textContent=mode==='wake'?'Pilihan waktu tidur':'Pilihan waktu bangun';$('#calc-result-subtitle').textContent=mode==='wake'?'Berdasarkan jam bangun yang dipilih':'Berdasarkan jam mulai tidur yang dipilih';$('#calc-results').innerHTML='<div class="empty-state"><div class="empty-icon">◷</div><h3>Siap menghitung?</h3><p>Atur waktunya, lalu tekan tombol hitung untuk melihat beberapa pilihan.</p></div>';}
+  function calculate(){
+    const value=$('#calc-time').value;if(!value){showToast('Pilih jam terlebih dahulu.');return;}
+    const [h,m]=value.split(':').map(Number);const latency=Number($('#calc-latency').value);const base=new Date();base.setHours(h,m,0,0);
+    const cycles=[6,5,4,3];
+    const results=cycles.map(c=>{const minutes=c*90;const t=new Date(base);if(calcMode==='wake')t.setMinutes(t.getMinutes()-minutes-latency);else t.setMinutes(t.getMinutes()+minutes+latency);return {cycles:c,minutes,time:formatTime(t),dateLabel:t.getDate()===base.getDate()?'':'hari berikutnya',hours:minutes/60};});
+    // In wake mode, earliest/longest sleep option first. In sleep mode, earliest wake first.
+    $('#calc-results').innerHTML=`<div class="result-list">${results.map((r,i)=>`<div class="result-option ${i===1?'recommended':''}"><div><div class="result-time">${r.time}</div><div class="result-info">${calcMode==='wake'?(r.hours===9?'9 jam':r.hours===7.5?'7 jam 30 menit':r.hours===6?'6 jam':'4 jam 30 menit')+' waktu tidur':'Bangun setelah '+(r.hours===9?'9 jam':r.hours===7.5?'7 jam 30 menit':r.hours===6?'6 jam':'4 jam 30 menit')} · ${r.cycles} siklus perkiraan${r.dateLabel?' · '+r.dateLabel:''}</div></div>${i===1?'<span class="result-tag">PILIHAN SEIMBANG</span>':''}</div>`).join('')}</div><div class="notice" style="margin-top:13px">Pilihan ini adalah perkiraan matematis, bukan prediksi siklus biologis yang akurat. Durasi 4,5 atau 6 jam umumnya lebih pendek dari kebutuhan tidur orang dewasa.</div>`;
+  }
+
+  function syncSettingsForm(){$('#setting-name').value=state.settings.name;$('#setting-target').value=String(state.settings.targetHours);$('#setting-latency').value=String(state.settings.latency);$('#settings-entry-count').textContent=`${state.entries.length} catatan`;}
+  function saveSettings(){state.settings.name=$('#setting-name').value.trim().slice(0,32);state.settings.targetHours=Number($('#setting-target').value);state.settings.latency=Number($('#setting-latency').value);if(saveState()){renderDashboard();syncSettingsForm();showToast('Pengaturan berhasil disimpan.');}}
+  function exportData(){
+    const payload={app:'NOCTURA',version:1,exportedAt:new Date().toISOString(),settings:state.settings,entries:state.entries};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`noctura-cadangan-${localDateKey(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('Cadangan data berhasil dibuat.');
+  }
+  function importData(file){
+    if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!parsed||parsed.app!=='NOCTURA'||!Array.isArray(parsed.entries)||!parsed.settings)throw new Error('Format file tidak dikenali.');const imported=parsed.entries.filter(validEntry);if(!confirm(`Impor ${imported.length} catatan? Data lokal saat ini akan digantikan.`))return;state={settings:{name:String(parsed.settings.name||'').slice(0,32),targetHours:[7,7.5,8,8.5,9].includes(Number(parsed.settings.targetHours))?Number(parsed.settings.targetHours):8,latency:[5,10,15,20,30].includes(Number(parsed.settings.latency))?Number(parsed.settings.latency):15},entries:imported};if(saveState()){renderAll();syncSettingsForm();showToast('Data berhasil diimpor.');}}catch(err){showToast(err.message==='Format file tidak dikenali.'?err.message:'File tidak valid atau rusak.');}};reader.onerror=()=>showToast('File tidak dapat dibaca.');reader.readAsText(file);
+  }
+  function deleteAll(){if(!confirm('Hapus SELURUH catatan dan pengaturan NOCTURA dari browser ini?'))return;if(!confirm('Konfirmasi sekali lagi: data yang dihapus tidak dapat dipulihkan tanpa cadangan.'))return;state=structuredCloneSafe(DEFAULTS);if(saveState()){selectedHistoryDate=null;renderAll();syncSettingsForm();showToast('Seluruh data lokal telah dihapus.');}}
+  function renderAll(){renderDashboard();renderStats();renderCalendar();renderHistoryList();$('#settings-entry-count').textContent=`${state.entries.length} catatan`;}
+
+  // Navigation and delegated actions
+  document.addEventListener('click',event=>{
+    const pageBtn=event.target.closest('[data-page]');if(pageBtn){goToPage(pageBtn.dataset.page);return;}
+    const addBtn=event.target.closest('[data-action="add-entry"]');if(addBtn){openEntryModal();return;}
+    const editBtn=event.target.closest('[data-edit]');if(editBtn){editEntry(editBtn.dataset.edit);return;}
+    const deleteBtn=event.target.closest('[data-delete]');if(deleteBtn){deleteEntry(deleteBtn.dataset.delete);return;}
+  });
+  $('#quick-add').addEventListener('click',()=>openEntryModal());$('#history-add').addEventListener('click',()=>openEntryModal());
+  $('#close-modal').addEventListener('click',closeEntryModal);$('#cancel-entry').addEventListener('click',closeEntryModal);$('#entry-form').addEventListener('submit',submitEntry);
+  $('#entry-modal').addEventListener('click',e=>{if(e.target===$('#entry-modal'))closeEntryModal();});
+  $('#mobile-more-btn').addEventListener('click',()=>$('#more-modal').classList.add('open'));$('#close-more').addEventListener('click',()=>$('#more-modal').classList.remove('open'));$('#more-modal').addEventListener('click',e=>{if(e.target===$('#more-modal'))$('#more-modal').classList.remove('open');});
+  $('#calc-mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setCalcMode(b.dataset.mode);});$('#calculate-btn').addEventListener('click',calculate);$('#calc-latency').value=String(state.settings.latency);
+  $('#stats-period').addEventListener('click',e=>{const b=e.target.closest('[data-days]');if(!b)return;statsDays=Number(b.dataset.days);$$('#stats-period button').forEach(x=>x.classList.toggle('active',x===b));renderStats();});
+  $('#month-prev').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar();});$('#month-next').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar();});$('#clear-history-filter').addEventListener('click',()=>{selectedHistoryDate=null;renderCalendar();renderHistoryList();});
+  $('#save-settings').addEventListener('click',saveSettings);$('#export-data').addEventListener('click',exportData);$('#import-data-btn').addEventListener('click',()=>$('#import-file').click());$('#import-file').addEventListener('change',e=>{importData(e.target.files[0]);e.target.value='';});$('#delete-all').addEventListener('click',deleteAll);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEntryModal();$('#more-modal').classList.remove('open');}});
+
+  // Date header
+  const now=new Date();$('#top-date').textContent=formatDate(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#mobile-date').textContent=formatDate(now,{day:'numeric',month:'short'});
+  syncSettingsForm();renderAll();
+})();
+</script>
+</body>
+</html>
