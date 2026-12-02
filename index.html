@@ -273,7 +273,7 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
     </header>
     <header class="mobile-header">
       <div class="mobile-brand"><span class="brand-mark">☾</span> NOCTURA.</div>
-      <div class="mobile-actions"><span class="small-muted" id="mobile-date"></span><button class="icon-button" data-page="settings" aria-label="Pengaturan">⚙</button></div>
+      <div class="mobile-actions"><span class="small-muted" id="mobile-date"></span><div class="avatar" id="top-avatar-mobile" style="width:34px;height:34px;font-size:12px">N</div><button class="icon-button" id="profile-btn-mobile" aria-label="Profil">👤</button></div>
     </header>
 
     <div class="content">
@@ -628,6 +628,8 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
     $('#profile-stamina-bar').style.background=(u.stamina||100)<=0?'#f44336':'#4caf50';
     $('#top-avatar').textContent=(u.name?u.name[0]:currentUser[0]).toUpperCase();
     $('#top-avatar').title=u.name||currentUser;
+    $('#top-avatar-mobile').textContent=(u.name?u.name[0]:currentUser[0]).toUpperCase();
+    $('#top-avatar-mobile').title=u.name||currentUser;
     renderShopList();
   }
   function renderShopList(){
@@ -913,6 +915,8 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
   // Profile event listeners
   $('#top-avatar').addEventListener('click',openProfile);
   $('#profile-btn').addEventListener('click',openProfile);
+  $('#top-avatar-mobile').addEventListener('click',openProfile);
+  $('#profile-btn-mobile').addEventListener('click',openProfile);
   $('#close-profile').addEventListener('click',closeProfile);
   $('#profile-modal').addEventListener('click',e=>{if(e.target===$('#profile-modal'))closeProfile();});
   $('#topup-btn').addEventListener('click',topUp);
