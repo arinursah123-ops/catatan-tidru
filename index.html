@@ -257,7 +257,7 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
       <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span>Pengaturan</span></button>
     </nav>
     <div class="sidebar-bottom">
-      <div class="local-status"><span class="status-dot"></span><div><strong>Data tersimpan lokal</strong><small>Catatan tidur tetap berada di perangkat ini.</small></div></div>
+      <div class="local-status"><span class="status-dot" id="status-dot"></span><div><strong>Data tersimpan lokal</strong><small id="storage-type">Memuat...</small></div></div>
       <div class="sidebar-foot">NOCTURA. · RUANG TENANG UNTUK TIDUR LEBIH BAIK</div>
     </div>
   </aside>
@@ -422,11 +422,13 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-(() => {
+( async () => {
   'use strict';
   const STORAGE_KEY = 'noctura_local_v1';
   const DEFAULTS = {settings:{name:'',targetHours:8,latency:15},entries:[]};
-  let state = loadState();
+  let activeStorage = 'memuat';
+  let state = await loadState();
+  updateStorageIndicator();
   let currentPage = 'dashboard';
   let calcMode = 'wake';
   let statsDays = 7;
@@ -449,21 +451,85 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
   const addDays = (d,n) => { const copy=new Date(d); copy.setDate(copy.getDate()+n); return copy; };
   const validEntry = e => e && typeof e.id==='string' && typeof e.sleepAt==='string' && typeof e.wakeAt==='string' && Number.isFinite(new Date(e.sleepAt).getTime()) && Number.isFinite(new Date(e.wakeAt).getTime()) && new Date(e.wakeAt)>new Date(e.sleepAt) && (new Date(e.wakeAt)-new Date(e.sleepAt))<=24*60*60*1000;
 
-  function loadState(){
+  let idbDb = null;
+  function openIDB(){
+    return new Promise((resolve)=>{
+      if(!window.indexedDB){resolve(null);return;}
+      const req=indexedDB.open('NOCTURA_DB',1);
+      req.onupgradeneeded=()=>{req.result.createObjectStore('entries',{keyPath:'id'});};
+      req.onsuccess=()=>{idbDb=req.result;resolve(idbDb);};
+      req.onerror=()=>resolve(null);
+    });
+  }
+  function idbGet(){
+    return new Promise((resolve)=>{
+      if(!idbDb){resolve(null);return;}
+      const tx=idbDb.transaction('entries','readonly');const store=tx.objectStore('entries');const req=store.get(STORAGE_KEY);
+      req.onsuccess=()=>resolve(req.result?req.result.data:null);
+      req.onerror=()=>resolve(null);
+    });
+  }
+  function idbSet(data){
+    return new Promise((resolve)=>{
+      if(!idbDb){resolve(false);return;}
+      const tx=idbDb.transaction('entries','readwrite');const store=tx.objectStore('entries');const req=store.put({id:STORAGE_KEY,data});
+      req.onsuccess=()=>resolve(true);
+      req.onerror=()=>resolve(false);
+    });
+  }
+  async function loadState(){
     try {
       const raw=localStorage.getItem(STORAGE_KEY);
-      if(!raw) return structuredCloneSafe(DEFAULTS);
-      const parsed=JSON.parse(raw);
-      return {
-        settings:{name:String(parsed?.settings?.name||'').slice(0,32),targetHours:[7,7.5,8,8.5,9].includes(Number(parsed?.settings?.targetHours))?Number(parsed.settings.targetHours):8,latency:[5,10,15,20,30].includes(Number(parsed?.settings?.latency))?Number(parsed.settings.latency):15},
-        entries:Array.isArray(parsed?.entries)?parsed.entries.filter(validEntry).slice(0,5000):[]
-      };
-    } catch(err){ return structuredCloneSafe(DEFAULTS); }
+      if(raw){
+        activeStorage='localStorage';
+        const parsed=JSON.parse(raw);
+        return {
+          settings:{name:String(parsed?.settings?.name||'').slice(0,32),targetHours:[7,7.5,8,8.5,9].includes(Number(parsed?.settings?.targetHours))?Number(parsed.settings.targetHours):8,latency:[5,10,15,20,30].includes(Number(parsed?.settings?.latency))?Number(parsed.settings.latency):15},
+          entries:Array.isArray(parsed?.entries)?parsed.entries.filter(validEntry).slice(0,5000):[]
+        };
+      }
+    } catch(err){}
+    try {
+      await openIDB();
+      const data=await idbGet();
+      if(data){
+        activeStorage='indexedDB';
+        return data;
+      }
+    } catch(err){}
+    activeStorage='none';
+    return structuredCloneSafe(DEFAULTS);
   }
   function structuredCloneSafe(obj){return JSON.parse(JSON.stringify(obj));}
-  function saveState(){
-    try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); return true; }
-    catch(err){ showToast('Penyimpanan penuh atau tidak tersedia. Ekspor cadangan datamu.'); return false; }
+  function updateStorageIndicator(){
+    const dot=$('#status-dot');const txt=$('#storage-type');
+    if(!dot||!txt)return;
+    if(activeStorage==='localStorage'){dot.style.background='#4caf50';txt.textContent='Menyimpan di localStorage browser.';}
+    else if(activeStorage==='indexedDB'){dot.style.background='#ff9800';txt.textContent='Menyimpan di IndexedDB browser.';}
+    else{dot.style.background='#f44336';txt.textContent='Penyimpanan tidak aktif — data akan hilang saat refresh.';}
+  }
+  async function saveState(){
+    try {
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      activeStorage='localStorage';
+      await idbSet(state);
+      updateStorageIndicator();
+      return true;
+    }
+    catch(err){
+      try {
+        await openIDB();
+        if(await idbSet(state)){
+          activeStorage='indexedDB';
+          updateStorageIndicator();
+          return true;
+        }
+      } catch(e){}
+      activeStorage='none';
+      updateStorageIndicator();
+      showToast('Penyimpanan tidak tersedia. Ekspor cadangan datamu.');
+      return false;
+    }
   }
   function showToast(message){ const el=$('#toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
   function entryDates(entry){return {sleep:new Date(entry.sleepAt),wake:new Date(entry.wakeAt),duration:(new Date(entry.wakeAt)-new Date(entry.sleepAt))/60000};}
