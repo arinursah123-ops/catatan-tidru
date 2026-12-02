@@ -428,7 +428,6 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
   const DEFAULTS = {settings:{name:'',targetHours:8,latency:15},entries:[]};
   let activeStorage = 'memuat';
   let state = await loadState();
-  updateStorageIndicator();
   let currentPage = 'dashboard';
   let calcMode = 'wake';
   let statsDays = 7;
@@ -508,26 +507,19 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
     else if(activeStorage==='indexedDB'){dot.style.background='#ff9800';txt.textContent='Menyimpan di IndexedDB browser.';}
     else{dot.style.background='#f44336';txt.textContent='Penyimpanan tidak aktif — data akan hilang saat refresh.';}
   }
-  async function saveState(){
+  function saveState(){
     try {
       localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
       activeStorage='localStorage';
-      await idbSet(state);
       updateStorageIndicator();
+      openIDB().then(db=>{if(db)idbSet(state).then(()=>{activeStorage='indexedDB';updateStorageIndicator();});}).catch(()=>{});
       return true;
     }
     catch(err){
-      try {
-        await openIDB();
-        if(await idbSet(state)){
-          activeStorage='indexedDB';
-          updateStorageIndicator();
-          return true;
-        }
-      } catch(e){}
-      activeStorage='none';
-      updateStorageIndicator();
-      showToast('Penyimpanan tidak tersedia. Ekspor cadangan datamu.');
+      openIDB().then(db=>{
+        if(db){idbSet(state).then(ok=>{if(ok){activeStorage='indexedDB';updateStorageIndicator();}else{activeStorage='none';updateStorageIndicator();showToast('Penyimpanan tidak tersedia. Ekspor cadangan datamu.');}});}
+        else{activeStorage='none';updateStorageIndicator();showToast('Penyimpanan tidak tersedia. Ekspor cadangan datamu.');}
+      }).catch(()=>{activeStorage='none';updateStorageIndicator();showToast('Penyimpanan tidak tersedia. Ekspor cadangan datamu.');});
       return false;
     }
   }
@@ -691,7 +683,7 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
 
   // Date header
   const now=new Date();$('#top-date').textContent=formatDate(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#mobile-date').textContent=formatDate(now,{day:'numeric',month:'short'});
-  syncSettingsForm();renderAll();
+  syncSettingsForm();renderAll();updateStorageIndicator();
 })();
 </script>
 </body>
