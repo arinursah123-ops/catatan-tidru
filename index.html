@@ -422,12 +422,12 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-( async () => {
+(() => {
   'use strict';
   const STORAGE_KEY = 'noctura_local_v1';
   const DEFAULTS = {settings:{name:'',targetHours:8,latency:15},entries:[]};
   let activeStorage = 'memuat';
-  let state = await loadState();
+  let state = loadStateSync();
   let currentPage = 'dashboard';
   let calcMode = 'wake';
   let statsDays = 7;
@@ -476,7 +476,7 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
       req.onerror=()=>resolve(false);
     });
   }
-  async function loadState(){
+  function loadStateSync(){
     try {
       const raw=localStorage.getItem(STORAGE_KEY);
       if(raw){
@@ -486,14 +486,6 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
           settings:{name:String(parsed?.settings?.name||'').slice(0,32),targetHours:[7,7.5,8,8.5,9].includes(Number(parsed?.settings?.targetHours))?Number(parsed.settings.targetHours):8,latency:[5,10,15,20,30].includes(Number(parsed?.settings?.latency))?Number(parsed.settings.latency):15},
           entries:Array.isArray(parsed?.entries)?parsed.entries.filter(validEntry).slice(0,5000):[]
         };
-      }
-    } catch(err){}
-    try {
-      await openIDB();
-      const data=await idbGet();
-      if(data){
-        activeStorage='indexedDB';
-        return data;
       }
     } catch(err){}
     activeStorage='none';
@@ -684,6 +676,7 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
   // Date header
   const now=new Date();$('#top-date').textContent=formatDate(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#mobile-date').textContent=formatDate(now,{day:'numeric',month:'short'});
   syncSettingsForm();renderAll();updateStorageIndicator();
+  openIDB().then(db=>{if(db){idbGet().then(data=>{if(data){activeStorage='indexedDB';state=data;renderAll();syncSettingsForm();updateStorageIndicator();}});}});
 })();
 </script>
 </body>
