@@ -192,55 +192,59 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
 @media(max-width:1200px){:root{--sidebar:240px}.content{padding:32px 28px 55px}.topbar{padding:0 28px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:minmax(0,1.3fr) minmax(250px,.8fr)}}
 @media(max-width:900px) and (min-width:701px){:root{--sidebar:76px}.sidebar{padding:22px 10px}.brand{padding:0 10px 30px}.brand-name,.brand-sub,.nav-label,.nav-link span:last-child,.local-status,.sidebar-foot{display:none}.brand-mark{margin:auto}.nav-link{justify-content:center;padding:13px 8px}.nav-link .nav-icon{width:22px;height:22px}.content{padding:28px 22px 50px}.topbar{padding:0 22px}.dashboard-grid,.two-col{grid-template-columns:1fr}.tips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
-  body{font-size:13px;padding-bottom:95px}
+  body{font-size:15px;padding-bottom:110px}
   .sidebar,.topbar{display:none}
   .main-area{margin:0}
-  .mobile-header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;border-bottom:1px solid #222;background:rgba(9,9,9,.94);position:sticky;top:0;z-index:30;backdrop-filter:blur(15px)}
-  .mobile-brand{font-size:17px;font-weight:750;letter-spacing:.15em;display:flex;align-items:center;gap:9px}
-  .mobile-brand .brand-mark{width:32px;height:32px;border-radius:10px}
-  .mobile-actions{display:flex;align-items:center;gap:10px}
-  .mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);left:0;right:0;bottom:0;z-index:35;background:rgba(15,15,15,.96);border-top:1px solid #303030;padding:12px 8px calc(12px + env(safe-area-inset-bottom));backdrop-filter:blur(18px);touch-action:manipulation}
-  .mobile-nav button{border:0;background:transparent;color:#777;display:grid;justify-items:center;gap:6px;padding:8px 4px;font-size:11px;-webkit-tap-highlight-color:transparent}
+  .mobile-header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #222;background:rgba(9,9,9,.94);position:sticky;top:0;z-index:30;backdrop-filter:blur(15px)}
+  .mobile-brand{font-size:20px;font-weight:750;letter-spacing:.15em;display:flex;align-items:center;gap:10px}
+  .mobile-brand .brand-mark{width:36px;height:36px;border-radius:11px}
+  .mobile-actions{display:flex;align-items:center;gap:11px}
+  .mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);left:0;right:0;bottom:0;z-index:35;background:rgba(15,15,15,.96);border-top:1px solid #303030;padding:14px 8px calc(14px + env(safe-area-inset-bottom));backdrop-filter:blur(18px);touch-action:manipulation}
+  .mobile-nav button{border:0;background:transparent;color:#777;display:grid;justify-items:center;gap:7px;padding:10px 5px;font-size:13px;-webkit-tap-highlight-color:transparent}
   .mobile-nav button.active{color:#fff}
   .mobile-nav button.active .mobile-nav-icon{background:#292929;color:#fff}
-  .mobile-nav-icon{width:36px;height:32px;border-radius:10px;display:grid;place-items:center}
-  .content{padding:27px 17px 35px}
-  .page-heading{display:block;margin-bottom:22px}
-  .page-heading>.button{margin-top:17px;width:100%}
-  h1{font-size:29px}
-  .subheading{font-size:12px}
-  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .stat-card{padding:14px;border-radius:14px}
-  .stat-top{font-size:10px;margin-bottom:14px}
-  .stat-icon{width:29px;height:29px}
-  .stat-value{font-size:23px}
-  .dashboard-grid,.two-col{grid-template-columns:1fr;gap:12px}
-  .card{padding:16px;border-radius:15px}
-  .chart-wrap{height:200px;gap:7px}
-  .bar-track{height:151px;width:min(100%,27px)}
-  .schedule-times strong{font-size:23px}
-  .form-grid{grid-template-columns:1fr;gap:12px}
-  .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .metric{padding:13px}
-  .history-item{grid-template-columns:1fr auto;gap:8px;padding:12px}
+  .mobile-nav-icon{width:40px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:20px}
+  .content{padding:24px 18px 40px}
+  .page-heading{display:block;margin-bottom:24px}
+  .page-heading>.button{margin-top:18px;width:100%}
+  h1{font-size:32px}
+  .subheading{font-size:14px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .stat-card{padding:16px;border-radius:15px}
+  .stat-top{font-size:11px;margin-bottom:16px}
+  .stat-icon{width:34px;height:34px}
+  .stat-value{font-size:26px}
+  .dashboard-grid,.two-col{grid-template-columns:1fr;gap:14px}
+  .card{padding:18px;border-radius:16px}
+  .chart-wrap{height:220px;gap:8px}
+  .bar-track{height:165px;width:min(100%,30px)}
+  .schedule-times strong{font-size:26px}
+  .form-grid{grid-template-columns:1fr;gap:14px}
+  .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .metric{padding:15px}
+  .history-item{grid-template-columns:1fr auto;gap:10px;padding:14px}
   .history-item .time-col{grid-column:1}
   .history-item .actions-col{grid-column:2;grid-row:1 / span 2;align-self:center}
   .history-item .duration-col{grid-column:1}
-  .calendar-day{min-height:43px;padding:6px;font-size:9px}
-  .tips-grid{grid-template-columns:1fr;gap:11px}
-  .tip-art{height:105px}
-  .setting-row{align-items:flex-start;flex-direction:column;gap:10px}
+  .calendar-day{min-height:50px;padding:7px;font-size:11px}
+  .tips-grid{grid-template-columns:1fr;gap:13px}
+  .tip-art{height:115px}
+  .setting-row{align-items:flex-start;flex-direction:column;gap:12px}
   .setting-control{width:100%;max-width:none}
   .segmented{width:100%}
   .segmented button{flex:1}
-  .result-option{padding:13px}
-  .result-time{font-size:22px}
-  .toast{left:16px;right:16px;bottom:90px;text-align:center}
-  .modal{padding:19px;border-radius:16px}
+  .result-option{padding:15px}
+  .result-time{font-size:24px}
+  .toast{left:16px;right:16px;bottom:100px;text-align:center}
+  .modal{padding:21px;border-radius:17px}
   .modal-actions .button{flex:1}
 }
-@media(max-width:370px){.content{padding-left:13px;padding-right:13px}.stat-value{font-size:20px}.mobile-nav button{font-size:8px}.calendar-day{min-height:38px}.card{padding:13px}}
+@media(max-width:370px){.content{padding-left:14px;padding-right:14px}.stat-value{font-size:22px}.mobile-nav button{font-size:12px}.calendar-day{min-height:44px}.card{padding:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#page-login .content{margin-left:0;padding:40px 20px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+#page-login .sidebar,#page-login .topbar{display:none}
+#page-login .two-col{grid-template-columns:1fr;gap:20px;width:100%;max-width:420px}
+@media(max-width:700px){#page-login .content{padding:20px 16px}}
 </style>
 </head>
 <body>
@@ -265,7 +269,7 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
   <main class="main-area">
     <header class="topbar">
       <div class="topbar-left"><span>RUANG PRIBADI</span><span>/</span><strong id="breadcrumb">Beranda</strong></div>
-      <div class="topbar-right"><span class="date-chip" id="top-date"></span><div class="avatar" id="top-avatar">N</div></div>
+      <div class="topbar-right"><span class="date-chip" id="top-date"></span><div class="avatar" id="top-avatar">N</div><button class="icon-button" id="profile-btn" aria-label="Profil">👤</button></div>
     </header>
     <header class="mobile-header">
       <div class="mobile-brand"><span class="brand-mark">☾</span> NOCTURA.</div>
@@ -273,6 +277,32 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
     </header>
 
     <div class="content">
+      <!-- LOGIN -->
+      <section class="page" id="page-login">
+        <div class="page-heading">
+          <div><p class="eyebrow">MASUK KE NOCTURA</p><h1>Login</h1><p class="subheading">Masukkan username dan password untuk melanjutkan.</p></div>
+        </div>
+        <div class="grid two-col" style="max-width:420px;margin:0 auto">
+          <div class="card">
+            <div class="card-head"><div><h2>Masuk</h2><div class="card-note">Akun sudah terdaftar?</div></div></div>
+            <div class="field"><label for="login-username">Username</label><input class="input" id="login-username" placeholder="Contoh: budi"></div>
+            <div class="field" style="margin-bottom:17px"><label for="login-password">Password</label><input class="input" type="password" id="login-password" placeholder="••••••"></div>
+            <button class="button" id="login-btn">Masuk</button>
+            <p class="small-muted" style="text-align:center;margin-top:12px">Belum punya akun? <button type="button" class="button ghost" id="show-register">Daftar di sini</button></p>
+            <div id="login-error" style="color:#f1dede;font-size:11px;margin-top:10px;text-align:center;display:none"></div>
+          </div>
+          <div class="card" id="register-card" style="display:none">
+            <div class="card-head"><div><h2>Daftar</h2><div class="card-note">Buat akun baru</div></div></div>
+            <div class="field"><label for="reg-username">Username</label><input class="input" id="reg-username" placeholder="Contoh: budi"></div>
+            <div class="field"><label for="reg-password">Password</label><input class="input" type="password" id="reg-password" placeholder="Minimal 4 karakter"></div>
+            <div class="field" style="margin-bottom:17px"><label for="reg-name">Nama lengkap</label><input class="input" id="reg-name" placeholder="Contoh: Budi Santoso"></div>
+            <button class="button" id="register-btn">Daftar</button>
+            <p class="small-muted" style="text-align:center;margin-top:12px">Sudah punya akun? <button type="button" class="button ghost" id="show-login">Masuk di sini</button></p>
+            <div id="register-error" style="color:#f1dede;font-size:11px;margin-top:10px;text-align:center;display:none"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard">
         <div class="page-heading">
@@ -383,12 +413,48 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
               <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:16px"><button class="button secondary" id="export-data">↓ Ekspor JSON</button><button class="button secondary" id="import-data-btn">↑ Impor JSON</button><input type="file" id="import-file" accept=".json,application/json" hidden></div>
               <p class="small-muted" style="margin:12px 0 0;line-height:1.6">Buat cadangan secara berkala. Data pada browser dapat terhapus saat data situs dibersihkan atau profil browser dihapus.</p>
             </div>
-            <div class="card danger-zone"><div class="card-head"><div><h2>Zona penghapusan</h2><div class="card-note">Tindakan ini tidak dapat dibatalkan</div></div></div><p class="small-muted" style="line-height:1.6">Menghapus seluruh catatan tidur dan mengembalikan preferensi ke pengaturan awal.</p><button class="button danger" id="delete-all">Hapus seluruh data</button></div>
+            <div class="card danger-zone"><div class="card-head"><div><h2>Zona penghapusan</h2><div class="card-note">Tindakan ini tidak dapat dibatalkan</div></div></div>              <p class="small-muted" style="line-height:1.6">Menghapus seluruh catatan tidur dan mengembalikan preferensi ke pengaturan awal.</p><button class="button danger" id="delete-all">Hapus seluruh data</button><button class="button danger" id="logout-btn" style="margin-top:8px">Keluar</button></div>
           </div>
         </div>
       </section>
     </div>
   </main>
+</div>
+
+<!-- PROFILE PANEL -->
+<div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head">
+      <div><h2 id="profile-title">Profil</h2><p>Kelola saldo dan belanja barang.</p></div>
+      <button class="icon-button" id="close-profile" aria-label="Tutup">×</button>
+    </div>
+    <div style="padding:0 23px 23px">
+      <div class="card" style="text-align:center;margin-bottom:20px">
+        <div style="width:64px;height:64px;border-radius:50%;background:#242424;border:1px solid #333;margin:0 auto 12px;display:grid;place-items:center;font-size:28px">👤</div>
+        <div style="font-size:18px;font-weight:650;color:#eee" id="profile-username">User</div>
+        <div style="font-size:13px;color:#888;margin-top:4px" id="profile-saldo-label">Saldo Anda</div>
+        <div style="font-size:32px;font-weight:700;color:#eee;margin-top:6px" id="profile-saldo">0</div>
+        <div style="margin-top:16px">
+          <div style="font-size:11px;color:#c4c4c4;font-weight:600;margin-bottom:6px">Stamina</div>
+          <div style="height:8px;background:#242424;border-radius:4px;overflow:hidden;margin-bottom:8px">
+            <div id="profile-stamina-bar" style="height:100%;background:#4caf50;width:100%"></div>
+          </div>
+          <div style="font-size:12px;color:#888" id="profile-stamina-text">100 / 100</div>
+        </div>
+        <div class="field" style="margin-top:16px">
+          <label style="color:#c4c4c4;font-size:11px;font-weight:600">Top Up Saldo</label>
+          <div class="form-grid" style="grid-template-columns:1fr auto;gap:8px">
+            <input class="input" id="topup-amount" type="number" placeholder="Masukkan jumlah" min="0">
+            <button class="button" id="topup-btn">Top Up</button>
+          </div>
+          <div id="topup-error" style="color:#f1dede;font-size:11px;margin-top:6px;text-align:center;display:none"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px"><h2 style="margin:0 0 10px;font-size:16px">Toko Barang</h2></div>
+      <div id="shop-list" class="result-list"></div>
+    </div>
+  </div>
 </div>
 
 <nav class="mobile-nav" aria-label="Navigasi mobile">
@@ -425,10 +491,22 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
 (() => {
   'use strict';
   const STORAGE_KEY = 'noctura_local_v1';
+  const AUTH_KEY = 'noctura_auth_v1';
   const DEFAULTS = {settings:{name:'',targetHours:8,latency:15},entries:[]};
   let activeStorage = 'memuat';
   let state = loadStateSync();
+  let currentUser = null;
+  let users = loadUsers();
   let currentPage = 'dashboard';
+  let staminaInterval = null;
+  const SHOP_ITEMS = [
+    {id:'item_1',name:'Bantal Nyaman',price:50000,desc:'Bantal memory foam untuk tidur lebih nyenyak'},
+    {id:'item_2',name:'Selimut Halus',price:75000,desc:'Selimut fleece halus dan hangat untuk malam dingin'},
+    {id:'item_3',name:'Aroma Terapi',price:35000,desc:'Minyak esensial untuk relaksasi sebelum tidur'},
+    {id:'item_4',name:'Lampu Tidur',price:120000,desc:'Lampu malam dengan cahaya lembut dan tenang'},
+    {id:'item_5',name:'Buku Catatan Tidur',price:45000,desc:'Buku fisik untuk mencatat pola tidur harian'},
+    {id:'item_6',name:'Rumah Mewah',price:1200000000,desc:'Rumah mewah dengan kolam renang dan taman pribadi'}
+  ];
   let calcMode = 'wake';
   let statsDays = 7;
   let calendarCursor = new Date();
@@ -492,6 +570,143 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
     return structuredCloneSafe(DEFAULTS);
   }
   function structuredCloneSafe(obj){return JSON.parse(JSON.stringify(obj));}
+  function loadUsers(){
+    try {
+      const raw=localStorage.getItem(AUTH_KEY);
+      if(raw){
+        const parsed=JSON.parse(raw);
+        if(parsed&&typeof parsed==='object'){
+          // Ensure every user has balance and stamina field
+          for(const [username,user] of Object.entries(parsed)){
+            if(user.balance===undefined) user.balance=0;
+            if(user.stamina===undefined) user.stamina=100;
+          }
+          return parsed;
+        }
+      }
+    } catch(err){}
+    const defaultUsers={budi:{password:'123',name:'Budi',balance:0,stamina:100}};
+    try { localStorage.setItem(AUTH_KEY,JSON.stringify(defaultUsers)); } catch(err){}
+    return defaultUsers;
+  }
+  function saveUsers(){
+    try { localStorage.setItem(AUTH_KEY,JSON.stringify(users)); return true; } catch(err){ return false; }
+  }
+  function login(username,password){
+    const u=users[username];
+    if(!u||u.password!==password)return false;
+    currentUser=username;
+    return true;
+  }
+  function register(username,password,name){
+    if(users[username])return false;
+    if(password.length<4)return false;
+    users[username]={password,name,balance:0,stamina:100};
+    saveUsers();
+    currentUser=username;
+    return true;
+  }
+  function logout(){
+    stopStaminaDecay();
+    currentUser=null;
+    goToPage('login');
+    showToast('Berhasil keluar.');
+  }
+  function requireAuth(){
+    return currentUser!==null;
+  }
+  function formatRupiah(n){
+    return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(n);
+  }
+  function renderProfile(){
+    const u=users[currentUser];
+    if(!u)return;
+    $('#profile-username').textContent=u.name||currentUser;
+    $('#profile-saldo').textContent=formatRupiah(u.balance||0);
+    $('#profile-stamina-bar').style.width=(u.stamina||100)+'%';
+    $('#profile-stamina-text').textContent=(u.stamina||100)+' / 100';
+    $('#profile-stamina-bar').style.background=(u.stamina||100)<=0?'#f44336':'#4caf50';
+    $('#top-avatar').textContent=(u.name?u.name[0]:currentUser[0]).toUpperCase();
+    $('#top-avatar').title=u.name||currentUser;
+    renderShopList();
+  }
+  function renderShopList(){
+    const container=$('#shop-list');
+    container.innerHTML=SHOP_ITEMS.map(item=>{
+      const owned=users[currentUser]&&users[currentUser].ownedItems&&users[currentUser].ownedItems.includes(item.id);
+      const canBuy=(users[currentUser].balance||0)>=item.price;
+      return `<div class="result-option${owned?' recommended':''}">
+        <div>
+          <div class="result-time">${item.name}</div>
+          <div class="result-info">${formatRupiah(item.price)} · ${item.desc}</div>
+        </div>
+        ${owned?'<span class="result-tag">TERJUAL</span>':canBuy?`<button class="button small" data-buy="${item.id}">Beli</button>`:'<span class="result-tag">SALDO CUKUP</span>'}
+      </div>`;
+    }).join('');
+  }
+  function topUp(){
+    const input=$('#topup-amount');
+    const amount=Number(input.value);
+    const err=$('#topup-error');
+    if(!amount||amount<=0){err.textContent='Masukkan jumlah yang valid.';err.style.display='block';return;}
+    users[currentUser].balance=(users[currentUser].balance||0)+amount;
+    saveUsers();
+    input.value='';
+    err.style.display='none';
+    renderProfile();
+    showToast('Saldo berhasil ditambahkan.');
+  }
+  function buyItem(itemId){
+    const item=SHOP_ITEMS.find(x=>x.id===itemId);
+    if(!item)return;
+    const u=users[currentUser];
+    if(!u.ownedItems)u.ownedItems=[];
+    if(u.ownedItems.includes(itemId)){showToast('Barang sudah dimiliki.');return;}
+    if((u.balance||0)<item.price){showToast('Saldo tidak cukup.');return;}
+    u.balance-=item.price;
+    u.ownedItems.push(itemId);
+    saveUsers();
+    renderProfile();
+    showToast('Berhasil membeli '+item.name+'.');
+  }
+  function startStaminaDecay(){
+    if(staminaInterval)clearInterval(staminaInterval);
+    staminaInterval=setInterval(()=>{
+      if(!currentUser)return;
+      const u=users[currentUser];
+      if(!u)return;
+      const stamina=u.stamina||100;
+      if(stamina<=0){
+        u.balance=0;
+        saveUsers();
+        stopStaminaDecay();
+        currentUser=null;
+        goToPage('login');
+        showToast('Stamina habis — saldo dikosongkan. Silakan login ulang.');
+        return;
+      }
+      u.stamina=Math.max(0,stamina*0.5);
+      u.balance=Math.max(0,(u.balance||0)-1000000);
+      saveUsers();
+      renderProfile();
+      if(u.stamina<=0||u.balance<=0){
+        stopStaminaDecay();
+        currentUser=null;
+        goToPage('login');
+        showToast('Stamina habis — saldo dikosongkan. Silakan login ulang.');
+      }else{
+        showToast('Stamina berkurang 50% dan saldo berkurang 1.000.000.');
+      }
+    },30000);
+  }
+  function stopStaminaDecay(){
+    if(staminaInterval){clearInterval(staminaInterval);staminaInterval=null;}
+  }
+  function openProfile(){
+    renderProfile();
+    $('#profile-modal').classList.add('open');
+  }
+  function closeProfile(){$('#profile-modal').classList.remove('open');}
   function updateStorageIndicator(){
     const dot=$('#status-dot');const txt=$('#storage-type');
     if(!dot||!txt)return;
@@ -671,16 +886,60 @@ h3{font-size:14px;font-weight:620;margin-bottom:4px}
   $('#stats-period').addEventListener('click',e=>{const b=e.target.closest('[data-days]');if(!b)return;statsDays=Number(b.dataset.days);$$('#stats-period button').forEach(x=>x.classList.toggle('active',x===b));renderStats();});
   $('#month-prev').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar();});$('#month-next').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar();});$('#clear-history-filter').addEventListener('click',()=>{selectedHistoryDate=null;renderCalendar();renderHistoryList();});
   $('#save-settings').addEventListener('click',saveSettings);$('#export-data').addEventListener('click',exportData);$('#import-data-btn').addEventListener('click',()=>$('#import-file').click());$('#import-file').addEventListener('change',e=>{importData(e.target.files[0]);e.target.value='';});$('#delete-all').addEventListener('click',deleteAll);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEntryModal();$('#more-modal').classList.remove('open');}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEntryModal();$('#more-modal').classList.remove('open');$('#profile-modal').classList.remove('open');}});
 
   // Date header
   const now=new Date();$('#top-date').textContent=formatDate(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#mobile-date').textContent=formatDate(now,{day:'numeric',month:'short'});
-  syncSettingsForm();renderAll();updateStorageIndicator();
+
+  // Auth event listeners
+  $('#login-btn').addEventListener('click',()=>{
+    const u=$('#login-username').value.trim();const p=$('#login-password').value;
+    const err=$('#login-error');
+    if(!u||!p){err.textContent='Username dan password harus diisi.';err.style.display='block';return;}
+    if(login(u,p)){err.style.display='none';$('#login-username').value='';$('#login-password').value='';renderProfile();startStaminaDecay();goToPage('dashboard');}
+    else{err.textContent='Username atau password salah.';err.style.display='block';}
+  });
+  $('#register-btn').addEventListener('click',()=>{
+    const u=$('#reg-username').value.trim();const p=$('#reg-password').value;const n=$('#reg-name').value.trim();
+    const err=$('#register-error');
+    if(!u||!p||!n){err.textContent='Semua field harus diisi.';err.style.display='block';return;}
+    if(register(u,p,n)){err.style.display='none';$('#reg-username').value='';$('#reg-password').value='';$('#reg-name').value='';renderProfile();startStaminaDecay();goToPage('dashboard');}
+    else{err.textContent='Username sudah digunakan atau password terlalu pendek.';err.style.display='block';}
+  });
+  $('#show-register').addEventListener('click',()=>{$('#register-card').style.display='block';});
+  $('#show-login').addEventListener('click',()=>{$('#register-card').style.display='none';});
+  $('#logout-btn').addEventListener('click',logout);
+
+  // Profile event listeners
+  $('#top-avatar').addEventListener('click',openProfile);
+  $('#profile-btn').addEventListener('click',openProfile);
+  $('#close-profile').addEventListener('click',closeProfile);
+  $('#profile-modal').addEventListener('click',e=>{if(e.target===$('#profile-modal'))closeProfile();});
+  $('#topup-btn').addEventListener('click',topUp);
+  document.addEventListener('click',e=>{
+    const buyBtn=e.target.closest('[data-buy]');
+    if(buyBtn){buyItem(buyBtn.dataset.buy);return;}
+  });
+
+  // Login password enter key
+  $('#login-password').addEventListener('keydown',e=>{if(e.key==='Enter')$('#login-btn').click();});
+  $('#reg-password').addEventListener('keydown',e=>{if(e.key==='Enter')$('#register-btn').click();});
+
+  // Redirect to login if not authenticated
+  const _goToPage=goToPage;
+  goToPage=function(page){
+    if(page!=='login'&&!requireAuth()){page='login';}
+    _goToPage(page);
+  };
+
+  if(requireAuth()){syncSettingsForm();renderAll();updateStorageIndicator();goToPage(currentPage);}
+  else{goToPage('login');updateStorageIndicator();}
+
   openIDB().then(db=>{
     if(db){
       idbGet().then(data=>{
         if(data && JSON.stringify(data)!==JSON.stringify(state)){
-          activeStorage='indexedDB';state=data;renderAll();syncSettingsForm();updateStorageIndicator();
+          activeStorage='indexedDB';state=data;if(requireAuth()){renderAll();syncSettingsForm();updateStorageIndicator();}
         }
       });
     }
